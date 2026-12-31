@@ -53,6 +53,24 @@ MAZIWA provides a centralized platform for managing these activities, reducing r
 
 ---
 
+## 📸 System Screenshots
+
+Explore the MAZIWA Dairy Processing & Management System.
+
+### Login Page
+
+![MAZIWA Login Page](screenshots/login.png)
+
+### Management Dashboard
+
+![MAZIWA Management Dashboard](screenshots/dashboard.png)
+
+### Inventory Management
+
+![MAZIWA Inventory Management](screenshots/inventory.png)
+
+---
+
 ## Technology Stack
 
 MAZIWA is built using:
@@ -176,6 +194,12 @@ MAZIWA/
 ├── app.py
 ├── requirements.txt
 ├── .gitignore
+├── README.md
+│
+├── screenshots/
+│   ├── login.png
+│   ├── dashboard.png
+│   └── inventory.png
 │
 ├── templates/
 │   ├── base.html
@@ -232,19 +256,8 @@ Production deployments should additionally use HTTPS, secure session configurati
 
 *Innovate. Connect. Transform.*
 
-
-
 Email: kiprutoabel09@gmail.com
+
 ---
-## 📸 System Screenshots
-
-### Login Page
-![MAZIWA Login](screenshots/login.png)
-
-### Management Dashboard
-![MAZIWA Dashboard](screenshots/dashboard.png)
-
-### Inventory Management
-![MAZIWA Inventory](screenshots/inventory.png)
 
 © 2026 Code-Break Technologies. All rights reserved.
