@@ -237,20 +237,4 @@ Production deployments should additionally use HTTPS, secure session configurati
 Email: kiprutoabel09@gmail.com
 ---
 
-## 📸 System Screenshots
-
-Explore the MAZIWA Dairy Processing & Management System.
-
-### 1. Login Page
-![MAZIWA Login Page](screenshots/login.png)
-
-### 2. Management Dashboard
-![MAZIWA Dashboard](screenshots/dashboard.png)
-
-### 3. Inventory Management
-![MAZIWA Inventory](screenshots/inventory.png)
-
----
----
-
 © 2026 Code-Break Technologies. All rights reserved.
