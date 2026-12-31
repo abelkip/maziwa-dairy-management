@@ -1,0 +1,830 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | MAZIWA{% endblock %}
+
+{% block content %}
+
+<style>
+.maziwa-dashboard {
+    --navy: #142D3A;
+    --teal: #159A91;
+    --mint: #DDF3ED;
+    --cream: #F8F6EF;
+    --gold: #D9AD62;
+    --text: #34444B;
+    --muted: #829096;
+    color: var(--text);
+    padding-bottom: 35px;
+}
+
+.maziwa-dashboard * {
+    box-sizing: border-box;
+}
+
+.dash-welcome {
+    position: relative;
+    overflow: hidden;
+    min-height: 205px;
+    padding: 34px 38px;
+    border-radius: 19px;
+    background: linear-gradient(115deg, #142D3A, #1B4650 65%, #176E6A);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 28px;
+    box-shadow: 0 12px 30px rgba(20,45,58,.12);
+}
+
+.dash-welcome-content,
+.dash-welcome-meta {
+    position: relative;
+    z-index: 2;
+}
+
+.dash-eyebrow {
+    color: #8BD8C9;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.dash-welcome h1 {
+    color: #fff;
+    font-size: 31px;
+    margin: 12px 0 9px;
+    font-weight: 800;
+    letter-spacing: -.8px;
+}
+
+.dash-welcome p {
+    color: #C2D9D6;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.dash-welcome-meta {
+    text-align: right;
+}
+
+.dash-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 15px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.17);
+    color: white;
+    font-size: 11px;
+    font-weight: 750;
+    margin-bottom: 16px;
+}
+
+.dash-status i {
+    width: 8px;
+    height: 8px;
+    background: #69D9A8;
+    border-radius: 50%;
+    box-shadow: 0 0 9px rgba(105,217,168,.7);
+}
+
+.dash-date {
+    display: block;
+    color: #D3E6E1;
+    font-size: 12px;
+}
+
+.dash-decoration {
+    position: absolute;
+    width: 370px;
+    height: 370px;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 50%;
+    right: 20%;
+    top: -115px;
+}
+
+.dash-decoration:before,
+.dash-decoration:after {
+    content: "";
+    position: absolute;
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 50%;
+}
+
+.dash-decoration:before {
+    inset: 40px;
+}
+
+.dash-decoration:after {
+    inset: 85px;
+    background: rgba(255,255,255,.025);
+}
+
+.dash-section {
+    margin-bottom: 28px;
+}
+
+.dash-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 16px;
+}
+
+.dash-section-heading h2 {
+    color: var(--navy);
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.dash-section-heading p {
+    color: var(--muted);
+    font-size: 11px;
+    margin: 5px 0 0;
+}
+
+.dash-section-label {
+    color: var(--teal);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.dash-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.dash-card {
+    background: white;
+    border: 1px solid #E8EEEB;
+    border-radius: 15px;
+    padding: 20px;
+    min-height: 155px;
+    box-shadow: 0 5px 18px rgba(20,45,58,.035);
+    transition: .2s ease;
+}
+
+.dash-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(20,45,58,.08);
+}
+
+.dash-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.dash-card-label {
+    color: #718188;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.dash-icon {
+    width: 39px;
+    height: 39px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 11px;
+    font-size: 18px;
+}
+
+.dash-card h3 {
+    color: var(--navy);
+    font-size: 26px;
+    font-weight: 800;
+    margin: 0 0 6px;
+    letter-spacing: -.7px;
+    overflow-wrap: anywhere;
+}
+
+.dash-card small {
+    color: #91A0A5;
+    font-size: 11px;
+}
+
+.milk-card .dash-icon {
+    background: #DDF3ED;
+    color: #159A91;
+}
+
+.production-card .dash-icon {
+    background: #E9EFF8;
+    color: #5277A5;
+}
+
+.inventory-card .dash-icon {
+    background: #FBF0DB;
+    color: #B98939;
+}
+
+.sales-card .dash-icon {
+    background: #FCE9E7;
+    color: #D16C61;
+}
+
+.dash-secondary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.dash-secondary-card {
+    padding: 18px 20px;
+    background: var(--cream);
+    border: 1px solid #EAE8DF;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.dash-secondary-card span {
+    display: block;
+    color: #829096;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.dash-secondary-card strong {
+    display: block;
+    color: var(--navy);
+    font-size: 23px;
+    font-weight: 800;
+    margin-top: 5px;
+}
+
+.secondary-icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--teal);
+    font-size: 17px;
+}
+
+.dash-operation-grid {
+    display: grid;
+    grid-template-columns: 1.3fr .9fr;
+    gap: 18px;
+}
+
+.dash-panel {
+    background: white;
+    border: 1px solid #E8EEEB;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 5px 18px rgba(20,45,58,.035);
+}
+
+.dash-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.dash-panel-heading h3 {
+    color: var(--navy);
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.dash-panel-heading span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.dash-operation-list {
+    display: grid;
+    gap: 11px;
+}
+
+.dash-operation-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px;
+    background: #FAFBF9;
+    border: 1px solid #EDF0EC;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.dash-operation-link:hover {
+    border-color: #B9DDD4;
+    background: #F0F8F5;
+    transform: translateX(3px);
+}
+
+.dash-operation-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: var(--mint);
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+.dash-operation-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.dash-operation-info strong {
+    display: block;
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.dash-operation-info small {
+    display: block;
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+.dash-operation-arrow {
+    color: #9AA9A8;
+    font-size: 18px;
+}
+
+.dash-system-list {
+    display: grid;
+    gap: 0;
+}
+
+.dash-system-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid #EDF0EC;
+}
+
+.dash-system-item:last-child {
+    border-bottom: 0;
+}
+
+.dash-system-item span {
+    color: #718188;
+    font-size: 11px;
+}
+
+.dash-system-item strong {
+    color: var(--navy);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.dash-system-note {
+    padding: 14px;
+    background: #EAF5F1;
+    border: 1px solid #D9EAE3;
+    border-radius: 11px;
+    color: #47746A;
+    font-size: 11px;
+    line-height: 1.7;
+    margin-top: 15px;
+}
+
+.dash-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.dash-quick-action {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 19px;
+    background: white;
+    border: 1px solid #E8EEEB;
+    border-radius: 14px;
+    text-decoration: none;
+    transition: .2s ease;
+}
+
+.dash-quick-action:hover {
+    transform: translateY(-3px);
+    border-color: #B8DDD4;
+    box-shadow: 0 8px 20px rgba(20,45,58,.06);
+}
+
+.dash-quick-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--mint);
+    border-radius: 12px;
+    color: var(--teal);
+    font-size: 18px;
+}
+
+.dash-quick-action strong {
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.dash-quick-action small {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.dash-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 19px 22px;
+    margin-top: 27px;
+    background: #F0F6F3;
+    border: 1px solid #E4EEE9;
+    border-radius: 13px;
+}
+
+.dash-footer strong {
+    display: block;
+    color: var(--navy);
+    font-size: 12px;
+}
+
+.dash-footer span {
+    color: #829197;
+    font-size: 10px;
+}
+
+.dash-footer-brand {
+    color: var(--teal) !important;
+    font-weight: 800;
+    text-align: right;
+}
+
+@media(max-width: 1100px) {
+    .dash-metrics,
+    .dash-quick-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 800px) {
+    .dash-operation-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .dash-welcome {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 25px;
+    }
+
+    .dash-welcome h1 {
+        font-size: 25px;
+    }
+
+    .dash-welcome-meta {
+        text-align: left;
+    }
+
+    .dash-secondary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dash-quick-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dash-card {
+        padding: 15px;
+        min-height: 140px;
+    }
+
+    .dash-card h3 {
+        font-size: 21px;
+    }
+
+    .dash-card-label {
+        font-size: 10px;
+    }
+
+    .dash-panel {
+        padding: 17px;
+    }
+
+    .dash-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .dash-footer-brand {
+        text-align: left;
+    }
+}
+
+@media(max-width: 380px) {
+    .dash-metrics {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+<div class="maziwa-dashboard">
+
+    <section class="dash-welcome">
+        <div class="dash-decoration"></div>
+
+        <div class="dash-welcome-content">
+            <span class="dash-eyebrow">
+                MAZIWA · DAIRY PROCESSING & MANAGEMENT
+            </span>
+
+            <h1>Welcome to MAZIWA</h1>
+
+            <p>
+                Your dairy business, connected in one place.<br>
+                Monitor operations, manage production and keep business moving.
+            </p>
+        </div>
+
+        <div class="dash-welcome-meta">
+            <div class="dash-status">
+                <i></i>
+                System Operational
+            </div>
+
+            <span class="dash-date">
+                {{ now.strftime('%A, %d %B %Y') if now else '' }}
+            </span>
+        </div>
+    </section>
+
+    <section class="dash-section">
+        <div class="dash-section-heading">
+            <div>
+                <h2>Business Performance</h2>
+                <p>A snapshot of your dairy processing operations.</p>
+            </div>
+
+            <span class="dash-section-label">BUSINESS OVERVIEW</span>
+        </div>
+
+        <div class="dash-metrics">
+
+            <div class="dash-card milk-card">
+                <div class="dash-card-top">
+                    <span class="dash-card-label">Milk Received</span>
+                    <div class="dash-icon">◉</div>
+                </div>
+
+                <h3>{{ "%.2f"|format(total_milk_received|float) }}</h3>
+                <small>Total litres received</small>
+            </div>
+
+            <div class="dash-card production-card">
+                <div class="dash-card-top">
+                    <span class="dash-card-label">Today's Production</span>
+                    <div class="dash-icon">⚙</div>
+                </div>
+
+                <h3>{{ "%.2f"|format(today_production|float) }}</h3>
+                <small>Finished output today</small>
+            </div>
+
+            <div class="dash-card inventory-card">
+                <div class="dash-card-top">
+                    <span class="dash-card-label">Finished Goods</span>
+                    <div class="dash-icon">▤</div>
+                </div>
+
+                <h3>{{ "%.2f"|format(available_finished_products|float) }}</h3>
+                <small>Combined available stock</small>
+            </div>
+
+            <div class="dash-card sales-card">
+                <div class="dash-card-top">
+                    <span class="dash-card-label">Today's Sales</span>
+                    <div class="dash-icon">↗</div>
+                </div>
+
+                <h3 style="font-size:23px;">
+                    KES {{ "{:,.2f}".format(today_sales|float) }}
+                </h3>
+
+                <small>Sales revenue today</small>
+            </div>
+
+        </div>
+
+        <div class="dash-secondary-grid">
+
+            <div class="dash-secondary-card">
+                <div>
+                    <span>Registered Employees</span>
+                    <strong>{{ total_users }}</strong>
+                </div>
+                <div class="secondary-icon">♙</div>
+            </div>
+
+            <div class="dash-secondary-card">
+                <div>
+                    <span>Active Accounts</span>
+                    <strong>{{ active_users }}</strong>
+                </div>
+                <div class="secondary-icon">✓</div>
+            </div>
+
+            <div class="dash-secondary-card">
+                <div>
+                    <span>Departments</span>
+                    <strong>{{ total_departments }}</strong>
+                </div>
+                <div class="secondary-icon">▦</div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="dash-section">
+        <div class="dash-section-heading">
+            <div>
+                <h2>Operational Centre</h2>
+                <p>Access the main areas of your dairy business.</p>
+            </div>
+
+            <span class="dash-section-label">OPERATIONS</span>
+        </div>
+
+        <div class="dash-operation-grid">
+
+            <div class="dash-panel">
+                <div class="dash-panel-heading">
+                    <h3>Manage Dairy Operations</h3>
+                    <span>QUICK ACCESS</span>
+                </div>
+
+                <div class="dash-operation-list">
+
+                    <a href="{{ url_for('milk_reception') }}" class="dash-operation-link">
+                        <div class="dash-operation-icon">◉</div>
+
+                        <div class="dash-operation-info">
+                            <strong>Milk Reception</strong>
+                            <small>Record milk deliveries and quality checks.</small>
+                        </div>
+
+                        <span class="dash-operation-arrow">›</span>
+                    </a>
+
+                    <a href="{{ url_for('production') }}" class="dash-operation-link">
+                        <div class="dash-operation-icon">⚙</div>
+
+                        <div class="dash-operation-info">
+                            <strong>Production Management</strong>
+                            <small>Manage processing batches and output.</small>
+                        </div>
+
+                        <span class="dash-operation-arrow">›</span>
+                    </a>
+
+                    <a href="{{ url_for('inventory') }}" class="dash-operation-link">
+                        <div class="dash-operation-icon">▤</div>
+
+                        <div class="dash-operation-info">
+                            <strong>Inventory Management</strong>
+                            <small>Monitor finished products and stock movements.</small>
+                        </div>
+
+                        <span class="dash-operation-arrow">›</span>
+                    </a>
+
+                    <a href="{{ url_for('sales') }}" class="dash-operation-link">
+                        <div class="dash-operation-icon">↗</div>
+
+                        <div class="dash-operation-info">
+                            <strong>Sales & Distribution</strong>
+                            <small>Manage customer sales and payments.</small>
+                        </div>
+
+                        <span class="dash-operation-arrow">›</span>
+                    </a>
+
+                </div>
+            </div>
+
+            <div class="dash-panel">
+                <div class="dash-panel-heading">
+                    <h3>System Overview</h3>
+                    <span>MANAGEMENT</span>
+                </div>
+
+                <div class="dash-system-list">
+
+                    <div class="dash-system-item">
+                        <span>Total Registered Users</span>
+                        <strong>{{ total_users }}</strong>
+                    </div>
+
+                    <div class="dash-system-item">
+                        <span>Active User Accounts</span>
+                        <strong>{{ active_users }}</strong>
+                    </div>
+
+                    <div class="dash-system-item">
+                        <span>Configured Departments</span>
+                        <strong>{{ total_departments }}</strong>
+                    </div>
+
+                </div>
+
+                <div class="dash-system-note">
+                    <strong>MAZIWA Management Centre</strong><br>
+                    Keep your employees, departments and system access organised through the administration module.
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="dash-section">
+        <div class="dash-section-heading">
+            <div>
+                <h2>Quick Actions</h2>
+                <p>Get directly to the tasks that keep your business running.</p>
+            </div>
+
+            <span class="dash-section-label">SHORTCUTS</span>
+        </div>
+
+        <div class="dash-quick-actions">
+
+            <a href="{{ url_for('milk_reception') }}" class="dash-quick-action">
+                <div class="dash-quick-icon">＋</div>
+                <strong>Receive Milk</strong>
+                <small>Register a new milk reception.</small>
+            </a>
+
+            <a href="{{ url_for('production') }}" class="dash-quick-action">
+                <div class="dash-quick-icon">⚙</div>
+                <strong>Start Production</strong>
+                <small>Record a new production batch.</small>
+            </a>
+
+            <a href="{{ url_for('sales') }}" class="dash-quick-action">
+                <div class="dash-quick-icon">↗</div>
+                <strong>Record Sale</strong>
+                <small>Create a customer sales transaction.</small>
+            </a>
+
+            <a href="{{ url_for('inventory') }}" class="dash-quick-action">
+                <div class="dash-quick-icon">▤</div>
+                <strong>View Inventory</strong>
+                <small>Check available finished goods.</small>
+            </a>
+
+        </div>
+    </section>
+
+    <footer class="dash-footer">
+        <div>
+            <strong>MAZIWA Dairy Processing & Management</strong>
+            <span>Smarter Dairy. Better Business.</span>
+        </div>
+
+        <span class="dash-footer-brand">
+            Powered by Code-Break Technologies
+        </span>
+    </footer>
+
+</div>
+
+{% endblock %}

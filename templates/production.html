@@ -1,0 +1,618 @@
+{% extends "base.html" %}
+
+{% block title %}Production{% endblock %}
+
+{% block content %}
+
+<style>
+.production-page {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.production-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.production-header h1 {
+    color: #142D3A;
+    font-size: 27px;
+    margin: 5px 0;
+}
+
+.production-header p {
+    color: #75838A;
+    margin: 0;
+}
+
+.section-label {
+    color: #159A91;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.production-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.production-card {
+    background: #FFFFFF;
+    border: 1px solid #E8EEEB;
+    border-radius: 13px;
+    padding: 21px;
+    box-shadow: 0 4px 15px rgba(20,45,58,0.035);
+}
+
+.production-card-icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #DDF3ED;
+    color: #159A91;
+    font-size: 19px;
+    margin-bottom: 15px;
+}
+
+.production-card span {
+    display: block;
+    font-size: 12px;
+    color: #75838A;
+}
+
+.production-card h2 {
+    color: #142D3A;
+    font-size: 25px;
+    margin: 7px 0 3px;
+}
+
+.production-card small {
+    color: #8B999E;
+}
+
+.production-panel {
+    background: #FFFFFF;
+    border: 1px solid #E8EEEB;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(20,45,58,0.035);
+}
+
+.production-panel-header {
+    padding: 21px 24px;
+    border-bottom: 1px solid #EDF1EF;
+}
+
+.production-panel-header h2 {
+    color: #142D3A;
+    font-size: 18px;
+    margin: 0 0 5px;
+}
+
+.production-panel-header p {
+    color: #849197;
+    font-size: 12px;
+    margin: 0;
+}
+
+.production-form {
+    padding: 24px;
+}
+
+.form-section-title {
+    color: #159A91;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin: 22px 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #EDF1EF;
+}
+
+.form-section-title:first-child {
+    margin-top: 0;
+}
+
+.production-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.production-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.production-field.full-width {
+    grid-column: 1 / -1;
+}
+
+.production-field label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #34444B;
+}
+
+.production-field input,
+.production-field select,
+.production-field textarea {
+    width: 100%;
+    padding: 12px 13px;
+    border: 1px solid #DDE5E1;
+    border-radius: 8px;
+    background: #FCFDFC;
+    color: #34444B;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.production-field input:focus,
+.production-field select:focus,
+.production-field textarea:focus {
+    border-color: #159A91;
+    box-shadow: 0 0 0 3px rgba(21,154,145,0.10);
+}
+
+.production-field textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.available-milk-box {
+    background: #DDF3ED;
+    border: 1px solid #BCE5D9;
+    border-radius: 10px;
+    padding: 17px 19px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 23px;
+}
+
+.available-milk-box span {
+    color: #42675F;
+    font-size: 12px;
+}
+
+.available-milk-box strong {
+    color: #117B70;
+    font-size: 23px;
+}
+
+.production-info {
+    padding: 14px 16px;
+    background: #F8F6EF;
+    border-left: 3px solid #D9AD62;
+    border-radius: 5px;
+    color: #68747A;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 20px;
+}
+
+.production-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.production-button {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.production-button-primary {
+    background: #159A91;
+    color: white;
+}
+
+.production-button-primary:hover {
+    background: #117D76;
+}
+
+.production-button-secondary {
+    background: #EDF2EF;
+    color: #526168;
+}
+
+.production-table-wrapper {
+    overflow-x: auto;
+}
+
+.production-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.production-table th {
+    background: #F8FAF8;
+    color: #829097;
+    font-size: 10px;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    padding: 15px 17px;
+    border-bottom: 1px solid #E9EFEB;
+}
+
+.production-table td {
+    padding: 16px 17px;
+    font-size: 12px;
+    color: #526168;
+    border-bottom: 1px solid #EDF1EF;
+}
+
+.production-table tr:last-child td {
+    border-bottom: none;
+}
+
+.batch-reference {
+    color: #117F76;
+    font-weight: 800;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #DDF3ED;
+    color: #117F76;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.empty-production {
+    text-align: center;
+    padding: 45px 20px;
+    color: #89969B;
+}
+
+.empty-production strong {
+    display: block;
+    color: #34444B;
+    margin-bottom: 7px;
+}
+
+@media (max-width: 1050px) {
+    .production-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .production-summary,
+    .production-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .production-field.full-width {
+        grid-column: auto;
+    }
+
+    .production-form {
+        padding: 17px;
+    }
+
+    .production-actions {
+        flex-direction: column;
+    }
+
+    .production-button {
+        text-align: center;
+    }
+}
+</style>
+
+
+<div class="production-page">
+
+    <!-- HEADER -->
+    <div class="production-header">
+        <div>
+            <span class="section-label">FACTORY OPERATIONS</span>
+            <h1>Production Management</h1>
+            <p>Manage milk processing, production batches and finished-product output.</p>
+        </div>
+    </div>
+
+
+    <!-- SUMMARY -->
+    <div class="production-summary">
+
+        <div class="production-card">
+            <div class="production-card-icon">◉</div>
+            <span>Available Accepted Milk</span>
+            <h2>{{ "%.2f"|format(available_milk|float) }}</h2>
+            <small>Litres available for production</small>
+        </div>
+
+        <div class="production-card">
+            <div class="production-card-icon">↻</div>
+            <span>Total Milk Processed</span>
+            <h2>{{ "%.2f"|format(total_milk_processed|float) }}</h2>
+            <small>Litres processed</small>
+        </div>
+
+        <div class="production-card">
+            <div class="production-card-icon">▣</div>
+            <span>Finished Product Output</span>
+            <h2>{{ "%.2f"|format(total_output|float) }}</h2>
+            <small>Combined recorded output</small>
+        </div>
+
+        <div class="production-card">
+            <div class="production-card-icon">▤</div>
+            <span>Production Batches</span>
+            <h2>{{ total_batches }}</h2>
+            <small>Recorded production batches</small>
+        </div>
+
+    </div>
+
+
+    <!-- PRODUCTION FORM -->
+    <div class="production-panel">
+
+        <div class="production-panel-header">
+            <span class="section-label">NEW PRODUCTION RECORD</span>
+            <h2>Register Production Batch</h2>
+            <p>Record the milk allocated, finished product output and processing details.</p>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('production') }}"
+              class="production-form">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="available-milk-box">
+                <span>Accepted milk currently available for production</span>
+                <strong>{{ "%.2f"|format(available_milk|float) }} L</strong>
+            </div>
+
+
+            <div class="form-section-title">
+                01 — PRODUCTION INFORMATION
+            </div>
+
+            <div class="production-form-grid">
+
+                <div class="production-field">
+                    <label for="production_date">Production Date & Time</label>
+                    <input type="datetime-local"
+                           id="production_date"
+                           name="production_date"
+                           value="{{ now.strftime('%Y-%m-%dT%H:%M') }}"
+                           required>
+                </div>
+
+                <div class="production-field">
+                    <label for="product_name">Product Being Manufactured</label>
+                    <select id="product_name" name="product_name" required>
+                        <option value="">Select product</option>
+                        <option value="Fresh Milk">Fresh Milk</option>
+                        <option value="Pasteurised Milk">Pasteurised Milk</option>
+                        <option value="Whole Milk">Whole Milk</option>
+                        <option value="Skimmed Milk">Skimmed Milk</option>
+                        <option value="Yoghurt">Yoghurt</option>
+                        <option value="Mala">Mala</option>
+                        <option value="Cream">Cream</option>
+                        <option value="Butter">Butter</option>
+                        <option value="Cheese">Cheese</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="production-field">
+                    <label for="milk_used">Milk Allocated to Production (Litres)</label>
+                    <input type="number"
+                           id="milk_used"
+                           name="milk_used"
+                           min="0.01"
+                           max="{{ available_milk }}"
+                           step="0.01"
+                           placeholder="Enter milk quantity"
+                           required>
+                </div>
+
+                <div class="production-field">
+                    <label for="processing_loss">Processing Loss (Litres)</label>
+                    <input type="number"
+                           id="processing_loss"
+                           name="processing_loss"
+                           min="0"
+                           step="0.01"
+                           value="0">
+                </div>
+
+            </div>
+
+
+            <div class="form-section-title">
+                02 — FINISHED PRODUCT OUTPUT
+            </div>
+
+            <div class="production-form-grid">
+
+                <div class="production-field">
+                    <label for="output_quantity">Finished Product Quantity</label>
+                    <input type="number"
+                           id="output_quantity"
+                           name="output_quantity"
+                           min="0.01"
+                           step="0.01"
+                           placeholder="Enter finished output"
+                           required>
+                </div>
+
+                <div class="production-field">
+                    <label for="output_unit">Output Measurement Unit</label>
+                    <select id="output_unit" name="output_unit" required>
+                        <option value="">Select unit</option>
+                        <option value="Litres">Litres</option>
+                        <option value="Kilograms">Kilograms</option>
+                        <option value="Grams">Grams</option>
+                        <option value="Pieces">Pieces</option>
+                        <option value="Packets">Packets</option>
+                        <option value="Bottles">Bottles</option>
+                        <option value="Cups">Cups</option>
+                    </select>
+                </div>
+
+            </div>
+
+
+            <div class="form-section-title">
+                03 — PRODUCTION NOTES
+            </div>
+
+            <div class="production-form-grid">
+
+                <div class="production-field full-width">
+                    <label for="notes">Additional Production Remarks</label>
+                    <textarea id="notes"
+                              name="notes"
+                              placeholder="Enter production observations, processing details or remarks..."></textarea>
+                </div>
+
+            </div>
+
+
+            <div class="production-info">
+                <strong>Important:</strong>
+                Only accepted milk from Milk Reception can be allocated to production.
+                Processing losses are recorded separately from finished-product output.
+                Finished-product output uses the measurement unit selected above.
+            </div>
+
+
+            <div class="production-actions">
+                <button type="reset" class="production-button production-button-secondary">
+                    Clear Form
+                </button>
+
+                <button type="submit" class="production-button production-button-primary">
+                    Save Production Batch →
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- PRODUCTION HISTORY -->
+    <div class="production-panel">
+
+        <div class="production-panel-header">
+            <span class="section-label">RECORDS MANAGEMENT</span>
+            <h2>Production History</h2>
+            <p>Review previously registered production batches.</p>
+        </div>
+
+        {% if batches %}
+
+        <div class="production-table-wrapper">
+
+            <table class="production-table">
+
+                <thead>
+                    <tr>
+                        <th>Batch Reference</th>
+                        <th>Production Date</th>
+                        <th>Product</th>
+                        <th>Milk Used (L)</th>
+                        <th>Finished Output</th>
+                        <th>Processing Loss (L)</th>
+                        <th>Status</th>
+                        <th>Recorded By</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for batch in batches %}
+
+                    <tr>
+
+                        <td>
+                            <span class="batch-reference">
+                                {{ batch.batch_reference }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ batch.production_date.strftime('%d %b %Y, %H:%M') }}
+                        </td>
+
+                        <td>{{ batch.product_name }}</td>
+
+                        <td>
+                            {{ "%.2f"|format(batch.milk_used|float) }}
+                        </td>
+
+                        <td>
+                            {{ "%.2f"|format(batch.output_quantity|float) }}
+                            {{ batch.output_unit }}
+                        </td>
+
+                        <td>
+                            {{ "%.2f"|format(batch.processing_loss|float) }}
+                        </td>
+
+                        <td>
+                            <span class="status-badge">
+                                {{ batch.status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ batch.recorded_by.full_name if batch.recorded_by else 'System' }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-production">
+            <strong>No production batches recorded yet.</strong>
+            Production records will appear here once processing batches are registered.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,640 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+.admin-page {
+    --navy: #142D3A;
+    --teal: #159A91;
+    --mint: #DDF3ED;
+    --cream: #F8F6EF;
+    --gold: #D9AD62;
+    --text: #34444B;
+    --muted: #829096;
+    color: var(--text);
+    padding-bottom: 35px;
+}
+
+.admin-page * { box-sizing: border-box; }
+
+.admin-header {
+    background: linear-gradient(120deg, #142D3A, #205263);
+    border-radius: 18px;
+    padding: 27px 30px;
+    color: white;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.admin-header .eyebrow {
+    color: #A8DCD3;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+}
+
+.admin-header h1 {
+    margin: 8px 0;
+    font-size: 27px;
+    font-weight: 750;
+}
+
+.admin-header p {
+    color: #D0DFE2;
+    margin: 0;
+    font-size: 13px;
+}
+
+.admin-date {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 12px;
+    padding: 12px 16px;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.admin-stat {
+    background: var(--cream);
+    border: 1px solid #EAE8DF;
+    border-radius: 15px;
+    padding: 19px;
+}
+
+.admin-stat-label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.admin-stat-value {
+    color: var(--navy);
+    font-size: 27px;
+    font-weight: 800;
+    margin-top: 9px;
+}
+
+.admin-stat small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.admin-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.admin-tab {
+    border: 1px solid #E3E9E7;
+    background: #F8F6EF;
+    color: var(--text);
+    border-radius: 9px;
+    padding: 11px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.admin-tab.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: white;
+}
+
+.admin-panel {
+    display: none;
+}
+
+.admin-panel.active {
+    display: block;
+}
+
+.admin-card {
+    background: var(--cream);
+    border: 1px solid #EAE8DF;
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+.admin-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 19px;
+    flex-wrap: wrap;
+}
+
+.admin-card-heading h2 {
+    color: var(--navy);
+    font-size: 17px;
+    margin: 0;
+}
+
+.admin-card-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+.admin-btn {
+    border: 0;
+    background: var(--teal);
+    color: white;
+    padding: 10px 15px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.admin-btn:hover {
+    background: #117F78;
+    color: white;
+}
+
+.admin-btn.secondary {
+    background: var(--navy);
+}
+
+.admin-btn.light {
+    background: var(--mint);
+    color: var(--navy);
+}
+
+.admin-table-wrap {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+.admin-table th {
+    color: #718087;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    text-align: left;
+    padding: 12px 11px;
+    border-bottom: 1px solid #E3E7E3;
+}
+
+.admin-table td {
+    padding: 14px 11px;
+    font-size: 12px;
+    border-bottom: 1px solid #EAECE7;
+    vertical-align: middle;
+}
+
+.admin-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.admin-table strong {
+    color: var(--navy);
+}
+
+.admin-badge {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 5px 9px;
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.badge-active {
+    background: #DDF3ED;
+    color: #187D70;
+}
+
+.badge-inactive {
+    background: #FCE8E5;
+    color: #B94E46;
+}
+
+.badge-admin {
+    background: #F6EBD4;
+    color: #8D682B;
+}
+
+.admin-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.admin-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.admin-field.full {
+    grid-column: 1 / -1;
+}
+
+.admin-field label {
+    font-size: 11px;
+    font-weight: 750;
+    color: var(--navy);
+}
+
+.admin-field input,
+.admin-field select,
+.admin-field textarea {
+    width: 100%;
+    border: 1px solid #DCE3DF;
+    background: #FFFFFF;
+    border-radius: 9px;
+    padding: 11px 12px;
+    font-size: 12px;
+    color: var(--text);
+    outline: none;
+}
+
+.admin-field input:focus,
+.admin-field select:focus,
+.admin-field textarea:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(21,154,145,.09);
+}
+
+.admin-field textarea {
+    min-height: 75px;
+    resize: vertical;
+}
+
+.admin-form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 17px;
+    flex-wrap: wrap;
+}
+
+.admin-empty {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.admin-info {
+    background: #EAF4F0;
+    border: 1px solid #D4E9E0;
+    border-radius: 11px;
+    padding: 13px 15px;
+    color: #35675D;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.admin-warning {
+    background: #FBF1DF;
+    border: 1px solid #F0DFC0;
+    border-radius: 11px;
+    padding: 13px 15px;
+    color: #80612D;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+@media(max-width: 900px) {
+    .admin-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media(max-width: 600px) {
+    .admin-header { align-items: flex-start; flex-direction: column; padding: 22px; }
+    .admin-header h1 { font-size: 22px; }
+    .admin-stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .admin-stat { padding: 14px; }
+    .admin-stat-value { font-size: 22px; }
+    .admin-form-grid { grid-template-columns: 1fr; }
+    .admin-field.full { grid-column: auto; }
+    .admin-card { padding: 16px; }
+}
+</style>
+
+<div class="admin-page">
+
+    <section class="admin-header">
+        <div>
+            <div class="eyebrow">MAZIWA · SYSTEM CONTROL</div>
+            <h1>Administration</h1>
+            <p>Manage users, departments, roles and system access.</p>
+        </div>
+        <div class="admin-date">
+            System Administration &nbsp;·&nbsp; {{ now.strftime('%d %B %Y') if now else '' }}
+        </div>
+    </section>
+
+    <section class="admin-stats">
+        <div class="admin-stat">
+            <div class="admin-stat-label">Registered Users</div>
+            <div class="admin-stat-value">{{ users|length }}</div>
+            <small>System accounts</small>
+        </div>
+        <div class="admin-stat">
+            <div class="admin-stat-label">Departments</div>
+            <div class="admin-stat-value">{{ departments|length }}</div>
+            <small>Organisational departments</small>
+        </div>
+        <div class="admin-stat">
+            <div class="admin-stat-label">System Roles</div>
+            <div class="admin-stat-value">{{ roles|length }}</div>
+            <small>Access role definitions</small>
+        </div>
+        <div class="admin-stat">
+            <div class="admin-stat-label">Active Accounts</div>
+            <div class="admin-stat-value">{{ users|selectattr('is_active')|list|length }}</div>
+            <small>Currently enabled accounts</small>
+        </div>
+    </section>
+
+    <div class="admin-tabs">
+        <button class="admin-tab active" type="button" data-tab="users">User Management</button>
+        <button class="admin-tab" type="button" data-tab="departments">Departments</button>
+        <button class="admin-tab" type="button" data-tab="roles">Roles & Access</button>
+        <button class="admin-tab" type="button" data-tab="security">Security</button>
+    </div>
+
+    <!-- USERS -->
+    <section class="admin-panel active" id="panel-users">
+
+        <div class="admin-card">
+            <div class="admin-card-heading">
+                <div>
+                    <h2>Registered System Users</h2>
+                    <p>Review the accounts registered in MAZIWA.</p>
+                </div>
+                <button type="button" class="admin-btn" onclick="document.getElementById('create-user-form').scrollIntoView({behavior:'smooth'})">
+                    + Create User
+                </button>
+            </div>
+
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Employee / User</th>
+                            <th>Email Address</th>
+                            <th>Department</th>
+                            <th>Role</th>
+                            <th>Last Login</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for user in users %}
+                        <tr>
+                            <td><strong>{{ user.full_name }}</strong></td>
+                            <td>{{ user.email }}</td>
+                            <td>{{ user.department.name if user.department else 'Unassigned' }}</td>
+                            <td>
+                                {% if user.is_system_administrator %}
+                                    <span class="admin-badge badge-admin">System Administrator</span>
+                                {% else %}
+                                    {{ user.role.name if user.role else 'Unassigned' }}
+                                {% endif %}
+                            </td>
+                            <td>{{ user.last_login.strftime('%d %b %Y, %H:%M') if user.last_login else 'Never' }}</td>
+                            <td>
+                                {% if user.is_active %}
+                                    <span class="admin-badge badge-active">Active</span>
+                                {% else %}
+                                    <span class="admin-badge badge-inactive">Inactive</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="6" class="admin-empty">No registered users found.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="admin-card" id="create-user-form">
+            <div class="admin-card-heading">
+                <div>
+                    <h2>Create a System User</h2>
+                    <p>Register a new employee account.</p>
+                </div>
+            </div>
+
+            <div class="admin-warning">
+                User creation is displayed here as an administration interface. The current backend must provide a dedicated user-creation POST route before this form can create accounts.
+            </div>
+
+            <form onsubmit="event.preventDefault(); alert('User creation backend is not yet connected.');">
+                <div class="admin-form-grid">
+                    <div class="admin-field">
+                        <label>Full Name</label>
+                        <input type="text" name="full_name" placeholder="Enter employee's full name" required>
+                    </div>
+                    <div class="admin-field">
+                        <label>Email Address</label>
+                        <input type="email" name="email" placeholder="employee@example.com" required>
+                    </div>
+                    <div class="admin-field">
+                        <label>Department</label>
+                        <select name="department_id" required>
+                            <option value="">Select department</option>
+                            {% for department in departments %}
+                                <option value="{{ department.id }}">{{ department.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="admin-field">
+                        <label>System Role</label>
+                        <select name="role_id" required>
+                            <option value="">Select role</option>
+                            {% for role in roles %}
+                                <option value="{{ role.id }}">{{ role.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="admin-field full">
+                        <label>Temporary Password</label>
+                        <input type="password" name="password" placeholder="Create a temporary password" required>
+                    </div>
+                </div>
+                <div class="admin-form-actions">
+                    <button type="submit" class="admin-btn">Create User Account</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- DEPARTMENTS -->
+    <section class="admin-panel" id="panel-departments">
+        <div class="admin-card">
+            <div class="admin-card-heading">
+                <div>
+                    <h2>Organisational Departments</h2>
+                    <p>Departments currently configured in the system.</p>
+                </div>
+            </div>
+
+            <div class="admin-info">
+                Departments organise employees and help determine their operational responsibilities. Assigning a department does not automatically grant unrestricted system access.
+            </div>
+
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th>Description</th>
+                            <th>Employees</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for department in departments %}
+                        <tr>
+                            <td><strong>{{ department.name }}</strong></td>
+                            <td>{{ department.description or 'No description provided' }}</td>
+                            <td>{{ department.users|length }}</td>
+                            <td>
+                                {% if department.is_active %}
+                                    <span class="admin-badge badge-active">Active</span>
+                                {% else %}
+                                    <span class="admin-badge badge-inactive">Inactive</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="4" class="admin-empty">No departments configured.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROLES -->
+    <section class="admin-panel" id="panel-roles">
+        <div class="admin-card">
+            <div class="admin-card-heading">
+                <div>
+                    <h2>System Roles</h2>
+                    <p>Review the roles available in MAZIWA.</p>
+                </div>
+            </div>
+
+            <div class="admin-info">
+                System Administrator has unrestricted administrative access. Other roles should receive only the permissions necessary for their responsibilities.
+            </div>
+
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Role</th>
+                            <th>Description</th>
+                            <th>Assigned Users</th>
+                            <th>Classification</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for role in roles %}
+                        <tr>
+                            <td><strong>{{ role.name }}</strong></td>
+                            <td>{{ role.description or 'No description provided' }}</td>
+                            <td>{{ role.users|length }}</td>
+                            <td>
+                                {% if role.is_system_role %}
+                                    <span class="admin-badge badge-admin">System Role</span>
+                                {% else %}
+                                    <span class="admin-badge badge-active">Standard Role</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="4" class="admin-empty">No roles configured.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECURITY -->
+    <section class="admin-panel" id="panel-security">
+        <div class="admin-card">
+            <div class="admin-card-heading">
+                <div>
+                    <h2>Security & Account Protection</h2>
+                    <p>Important information about system administration.</p>
+                </div>
+            </div>
+
+            <div class="admin-info">
+                <strong>Account security</strong><br>
+                Every employee should use an individual account. Passwords should never be shared between employees.
+            </div>
+
+            <div class="admin-info">
+                <strong>Administrator access</strong><br>
+                The System Administrator account should remain restricted to authorised personnel.
+            </div>
+
+            <div class="admin-info">
+                <strong>Department responsibilities</strong><br>
+                Assign employees to the correct department and role. Access permissions should be configured according to their actual responsibilities.
+            </div>
+
+            <div class="admin-warning">
+                Account activation, password resets, audit logs and detailed permission management require connected backend actions. They should not be treated as active controls until those routes are implemented.
+            </div>
+        </div>
+    </section>
+
+    <div style="text-align:center;color:#89969A;font-size:11px;padding:12px;">
+        MAZIWA Dairy Processing & Management · Powered by Code-Break Technologies
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const tabs = document.querySelectorAll(".admin-tab");
+    const panels = document.querySelectorAll(".admin-panel");
+
+    tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            const selected = tab.dataset.tab;
+
+            tabs.forEach(item => item.classList.remove("active"));
+            panels.forEach(panel => panel.classList.remove("active"));
+
+            tab.classList.add("active");
+
+            const panel = document.getElementById("panel-" + selected);
+            if (panel) panel.classList.add("active");
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,1129 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory Management{% endblock %}
+
+{% block extra_css %}
+<style>
+
+/* =====================================================
+   MAZIWA INVENTORY MANAGEMENT
+   Premium Enterprise Interface
+===================================================== */
+
+.inventory-page {
+    --navy: #142D3A;
+    --teal: #159A91;
+    --mint: #DDF3ED;
+    --cream: #F8F6EF;
+    --gold: #D9AD62;
+    --charcoal: #34444B;
+    --muted: #829097;
+    --border: #E8ECEB;
+    --danger: #D9534F;
+
+    color: var(--charcoal);
+    width: 100%;
+    padding-bottom: 25px;
+}
+
+/* PAGE HEADER */
+
+.inventory-page .page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.inventory-page .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--teal);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    margin-bottom: 9px;
+}
+
+.inventory-page .eyebrow::before {
+    content: "";
+    width: 20px;
+    height: 2px;
+    background: var(--gold);
+}
+
+.inventory-page .page-heading h1 {
+    color: var(--navy);
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    margin: 0 0 7px;
+}
+
+.inventory-page .page-heading p {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.inventory-page .header-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 16px;
+    border: 1px solid #D8ECE6;
+    border-radius: 30px;
+    background: #F1FAF7;
+    color: #328477;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.inventory-page .header-status span {
+    width: 7px;
+    height: 7px;
+    background: #159A91;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgba(21,154,145,.12);
+}
+
+/* SUMMARY CARDS */
+
+.inventory-page .inventory-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 27px;
+}
+
+.inventory-page .inventory-stat {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 21px;
+    position: relative;
+    overflow: hidden;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.inventory-page .inventory-stat:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(20,45,58,.07);
+}
+
+.inventory-page .inventory-stat::after {
+    content: "";
+    position: absolute;
+    width: 75px;
+    height: 75px;
+    border-radius: 50%;
+    right: -25px;
+    bottom: -30px;
+    background: var(--mint);
+    opacity: .55;
+}
+
+.inventory-page .stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.inventory-page .stat-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: var(--mint);
+    color: var(--teal);
+    font-size: 20px;
+}
+
+.inventory-page .stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .7px;
+}
+
+.inventory-page .stat-value {
+    color: var(--navy);
+    font-size: 29px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 5px;
+}
+
+.inventory-page .stat-description {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.inventory-page .stat-alert .stat-icon {
+    background: #FFF0EC;
+    color: var(--danger);
+}
+
+.inventory-page .stat-alert .stat-value {
+    color: var(--danger);
+}
+
+.inventory-page .stat-gold .stat-icon {
+    background: #FBF3E5;
+    color: #B58A40;
+}
+
+/* CONTENT PANELS */
+
+.inventory-page .inventory-panel {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    margin-bottom: 23px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(20,45,58,.025);
+}
+
+.inventory-page .panel-heading {
+    padding: 22px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    border-bottom: 1px solid var(--border);
+}
+
+.inventory-page .panel-heading h2 {
+    color: var(--navy);
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0 0 6px;
+}
+
+.inventory-page .panel-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.inventory-page .panel-heading .panel-icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 10px;
+    background: var(--mint);
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.inventory-page .panel-content {
+    padding: 22px 25px;
+}
+
+/* TABLES */
+
+.inventory-page .table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.inventory-page table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px;
+}
+
+.inventory-page thead th {
+    padding: 13px 15px;
+    background: #F7F9F8;
+    color: #718087;
+    text-align: left;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+}
+
+.inventory-page tbody td {
+    padding: 15px;
+    font-size: 12px;
+    color: var(--charcoal);
+    border-bottom: 1px solid #F0F2F1;
+    vertical-align: middle;
+}
+
+.inventory-page tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.inventory-page tbody tr:hover {
+    background: #FAFCFB;
+}
+
+.inventory-page .product-cell {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 170px;
+}
+
+.inventory-page .product-avatar {
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--mint);
+    color: var(--teal);
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 14px;
+}
+
+.inventory-page .product-name {
+    color: var(--navy);
+    font-weight: 750;
+    font-size: 12px;
+}
+
+.inventory-page .quantity-value {
+    color: var(--navy);
+    font-weight: 800;
+    font-size: 13px;
+}
+
+.inventory-page .unit-text {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.inventory-page .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.inventory-page .status-badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.inventory-page .status-instock {
+    background: #E9F7F1;
+    color: #25866B;
+}
+
+.inventory-page .status-low {
+    background: #FFF4E5;
+    color: #B47B2D;
+}
+
+.inventory-page .status-empty {
+    background: #FDEDEC;
+    color: #C64B48;
+}
+
+.inventory-page .empty-state {
+    padding: 45px 20px !important;
+    text-align: center;
+}
+
+.inventory-page .empty-state-icon {
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--mint);
+    color: var(--teal);
+    border-radius: 15px;
+    font-size: 23px;
+    margin: 0 auto 14px;
+}
+
+.inventory-page .empty-state strong {
+    display: block;
+    color: var(--navy);
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.inventory-page .empty-state p {
+    color: var(--muted);
+    font-size: 11px;
+    margin: 0;
+}
+
+/* STOCK ADJUSTMENT */
+
+.inventory-page .adjustment-panel {
+    background: linear-gradient(135deg, #FFFFFF 60%, #F3FAF7);
+}
+
+.inventory-page .adjustment-intro {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding: 14px 16px;
+    background: #F0F8F5;
+    border: 1px solid #DCEFE7;
+    border-radius: 9px;
+}
+
+.inventory-page .adjustment-intro .info-icon {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #DDF3ED;
+    color: var(--teal);
+    border-radius: 8px;
+    font-weight: 800;
+}
+
+.inventory-page .adjustment-intro p {
+    color: #52736B;
+    font-size: 11px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.inventory-page .form-section-title {
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 0 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.inventory-page .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 19px;
+}
+
+.inventory-page .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.inventory-page .form-group label {
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.inventory-page .form-group input,
+.inventory-page .form-group select {
+    width: 100%;
+    height: 44px;
+    padding: 0 13px;
+    border: 1px solid #DDE5E2;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: var(--charcoal);
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+    transition: border .2s, box-shadow .2s;
+}
+
+.inventory-page .form-group input:focus,
+.inventory-page .form-group select:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(21,154,145,.10);
+}
+
+.inventory-page .form-group input::placeholder {
+    color: #AAB4B7;
+}
+
+.inventory-page .form-hint {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.inventory-page .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.inventory-page .primary-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 0 23px;
+    border: none;
+    border-radius: 8px;
+    background: var(--navy);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+}
+
+.inventory-page .primary-button:hover {
+    background: var(--teal);
+    transform: translateY(-1px);
+}
+
+/* MOVEMENT HISTORY */
+
+.inventory-page .movement-production {
+    color: #25866B;
+    font-weight: 750;
+}
+
+.inventory-page .movement-addition {
+    color: var(--teal);
+    font-weight: 750;
+}
+
+.inventory-page .movement-deduction {
+    color: #B47B2D;
+    font-weight: 750;
+}
+
+.inventory-page .movement-danger {
+    color: var(--danger);
+    font-weight: 750;
+}
+
+.inventory-page .movement-reference {
+    color: var(--navy);
+    font-weight: 750;
+    font-size: 11px;
+}
+
+.inventory-page .movement-description {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+    .inventory-page .inventory-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+
+    .inventory-page .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .inventory-page .page-heading h1 {
+        font-size: 23px;
+    }
+
+    .inventory-page .inventory-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .inventory-page .inventory-stat {
+        padding: 15px;
+    }
+
+    .inventory-page .stat-value {
+        font-size: 23px;
+    }
+
+    .inventory-page .stat-label {
+        font-size: 9px;
+    }
+
+    .inventory-page .stat-description {
+        font-size: 10px;
+    }
+
+    .inventory-page .panel-heading,
+    .inventory-page .panel-content {
+        padding: 17px;
+    }
+
+    .inventory-page .form-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .inventory-page .form-actions {
+        justify-content: stretch;
+    }
+
+    .inventory-page .primary-button {
+        width: 100%;
+    }
+}
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="inventory-page">
+
+    <!-- PAGE HEADER -->
+    <div class="page-heading">
+
+        <div>
+            <span class="eyebrow">FACTORY OPERATIONS</span>
+            <h1>Inventory Management</h1>
+            <p>Monitor finished goods, stock availability and inventory movements.</p>
+        </div>
+
+        <div class="header-status">
+            <span></span>
+            Inventory System Active
+        </div>
+
+    </div>
+
+
+    <!-- SUMMARY CARDS -->
+    <div class="inventory-stats">
+
+        <div class="inventory-stat">
+
+            <div class="stat-top">
+                <span class="stat-label">Inventory Products</span>
+                <div class="stat-icon">▤</div>
+            </div>
+
+            <div class="stat-value">{{ total_products }}</div>
+            <div class="stat-description">Registered products and units</div>
+
+        </div>
+
+
+        <div class="inventory-stat stat-gold">
+
+            <div class="stat-top">
+                <span class="stat-label">Total Stock Quantity</span>
+                <div class="stat-icon">▣</div>
+            </div>
+
+            <div class="stat-value">{{ "%.2f"|format(total_stock) }}</div>
+            <div class="stat-description">Combined recorded stock quantities</div>
+
+        </div>
+
+
+        <div class="inventory-stat stat-alert">
+
+            <div class="stat-top">
+                <span class="stat-label">Low Stock Items</span>
+                <div class="stat-icon">⚠</div>
+            </div>
+
+            <div class="stat-value">{{ low_stock_count }}</div>
+            <div class="stat-description">Items requiring stock attention</div>
+
+        </div>
+
+
+        <div class="inventory-stat">
+
+            <div class="stat-top">
+                <span class="stat-label">Stock Movements</span>
+                <div class="stat-icon">↻</div>
+            </div>
+
+            <div class="stat-value">{{ total_movements }}</div>
+            <div class="stat-description">Recorded inventory transactions</div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CURRENT INVENTORY -->
+    <div class="inventory-panel">
+
+        <div class="panel-heading">
+
+            <div>
+                <span class="eyebrow">FINISHED GOODS</span>
+                <h2>Current Inventory</h2>
+                <p>Live balances of products received from production.</p>
+            </div>
+
+            <div class="panel-icon">▤</div>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Available Quantity</th>
+                        <th>Unit</th>
+                        <th>Reorder Level</th>
+                        <th>Stock Status</th>
+                        <th>Last Updated</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in items %}
+
+                    <tr>
+
+                        <td>
+                            <div class="product-cell">
+                                <div class="product-avatar">
+                                    {{ item.product_name[0]|upper }}
+                                </div>
+
+                                <span class="product-name">
+                                    {{ item.product_name }}
+                                </span>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="quantity-value">
+                                {{ "%.2f"|format(item.quantity) }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="unit-text">{{ item.unit }}</span>
+                        </td>
+
+                        <td>{{ "%.2f"|format(item.reorder_level) }}</td>
+
+                        <td>
+
+                            {% if item.quantity <= 0 %}
+
+                                <span class="status-badge status-empty">
+                                    Out of Stock
+                                </span>
+
+                            {% elif item.is_low_stock %}
+
+                                <span class="status-badge status-low">
+                                    Low Stock
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-badge status-instock">
+                                    In Stock
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ item.updated_at.strftime('%d %b %Y, %H:%M') }}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6">
+
+                            <div class="empty-state">
+
+                                <div class="empty-state-icon">▤</div>
+
+                                <strong>No inventory records yet</strong>
+
+                                <p>
+                                    Finished products will automatically appear
+                                    here when production batches are recorded.
+                                </p>
+
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- STOCK ADJUSTMENT -->
+    <div class="inventory-panel adjustment-panel">
+
+        <div class="panel-heading">
+
+            <div>
+                <span class="eyebrow">INVENTORY CONTROL</span>
+                <h2>Stock Adjustment</h2>
+                <p>Manage stock additions, deductions, damaged and expired products.</p>
+            </div>
+
+            <div class="panel-icon">⚙</div>
+
+        </div>
+
+
+        <div class="panel-content">
+
+            <div class="adjustment-intro">
+
+                <div class="info-icon">i</div>
+
+                <p>
+                    Use this section to correct or update inventory balances.
+                    All adjustments are recorded in the stock movement history
+                    together with the responsible user.
+                </p>
+
+            </div>
+
+
+            <form method="POST" action="{{ url_for('inventory_adjust') }}">
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <h3 class="form-section-title">
+                    Stock Transaction Details
+                </h3>
+
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="product_name">Product Name</label>
+
+                        <input
+                            type="text"
+                            id="product_name"
+                            name="product_name"
+                            placeholder="e.g. Pasteurised Milk"
+                            required
+                            maxlength="150"
+                        >
+
+                        <span class="form-hint">
+                            Enter the exact product name.
+                        </span>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="unit">Measurement Unit</label>
+
+                        <select id="unit" name="unit" required>
+
+                            <option value="">Select measurement unit</option>
+                            <option value="Litres">Litres</option>
+                            <option value="Kilograms">Kilograms</option>
+                            <option value="Grams">Grams</option>
+                            <option value="Pieces">Pieces</option>
+                            <option value="Packets">Packets</option>
+                            <option value="Bottles">Bottles</option>
+                            <option value="Cups">Cups</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="movement_type">Adjustment Type</label>
+
+                        <select
+                            id="movement_type"
+                            name="movement_type"
+                            required
+                        >
+
+                            <option value="">Select transaction type</option>
+                            <option value="Addition">Stock Addition</option>
+                            <option value="Deduction">Stock Deduction</option>
+                            <option value="Damaged">Damaged Products</option>
+                            <option value="Expired">Expired Products</option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="quantity">Quantity</label>
+
+                        <input
+                            type="number"
+                            id="quantity"
+                            name="quantity"
+                            min="0.01"
+                            step="0.01"
+                            placeholder="Enter quantity"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="reorder_level">Minimum Stock Alert Level</label>
+
+                        <input
+                            type="number"
+                            id="reorder_level"
+                            name="reorder_level"
+                            min="0"
+                            step="0.01"
+                            value="10"
+                            required
+                        >
+
+                        <span class="form-hint">
+                            The system will flag stock at or below this level.
+                        </span>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="description">Reason / Remarks</label>
+
+                        <input
+                            type="text"
+                            id="description"
+                            name="description"
+                            placeholder="Explain the stock transaction"
+                            maxlength="255"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <button type="submit" class="primary-button">
+                        Save Stock Adjustment →
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- STOCK MOVEMENT HISTORY -->
+    <div class="inventory-panel">
+
+        <div class="panel-heading">
+
+            <div>
+                <span class="eyebrow">RECORDS MANAGEMENT</span>
+                <h2>Stock Movement History</h2>
+                <p>Track production receipts and all inventory adjustments.</p>
+            </div>
+
+            <div class="panel-icon">↻</div>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Date & Time</th>
+                        <th>Product</th>
+                        <th>Movement Type</th>
+                        <th>Quantity</th>
+                        <th>Balance After</th>
+                        <th>Recorded By</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for movement in movements %}
+
+                    <tr>
+
+                        <td>
+                            <span class="movement-reference">
+                                {{ movement.reference }}
+                            </span>
+
+                            {% if movement.source_reference %}
+                                <div class="movement-description">
+                                    {{ movement.source_reference }}
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ movement.created_at.strftime('%d %b %Y') }}
+                            <div class="movement-description">
+                                {{ movement.created_at.strftime('%H:%M') }}
+                            </div>
+                        </td>
+
+                        <td>
+                            <strong>{{ movement.inventory_item.product_name }}</strong>
+                        </td>
+
+                        <td>
+
+                            {% if movement.movement_type == "Production" %}
+
+                                <span class="movement-production">Production</span>
+
+                            {% elif movement.movement_type == "Addition" %}
+
+                                <span class="movement-addition">Stock Addition</span>
+
+                            {% elif movement.movement_type == "Deduction" %}
+
+                                <span class="movement-deduction">Stock Deduction</span>
+
+                            {% else %}
+
+                                <span class="movement-danger">
+                                    {{ movement.movement_type }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {% if movement.quantity > 0 %}
+                                <strong style="color:#25866B;">
+                                    +{{ "%.2f"|format(movement.quantity) }}
+                                </strong>
+                            {% else %}
+                                <strong style="color:#D9534F;">
+                                    {{ "%.2f"|format(movement.quantity) }}
+                                </strong>
+                            {% endif %}
+
+                            <span class="unit-text">
+                                {{ movement.inventory_item.unit }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <strong>
+                                {{ "%.2f"|format(movement.balance_after) }}
+                            </strong>
+
+                            <span class="unit-text">
+                                {{ movement.inventory_item.unit }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ movement.recorded_by.full_name }}
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7">
+
+                            <div class="empty-state">
+
+                                <div class="empty-state-icon">↻</div>
+
+                                <strong>No stock movements recorded</strong>
+
+                                <p>
+                                    Production receipts and inventory adjustments
+                                    will automatically appear here.
+                                </p>
+
+                            </div>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,661 @@
+{% extends "base.html" %}
+
+{% block title %}Sales | MAZIWA{% endblock %}
+
+{% block content %}
+
+<style>
+.sales-page {
+    padding: 24px;
+    color: #34444B;
+}
+
+.sales-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.sales-header h1 {
+    font-size: 25px;
+    color: #142D3A;
+    margin: 0;
+    font-weight: 700;
+}
+
+.sales-header p {
+    color: #78878C;
+    margin: 6px 0 0;
+    font-size: 13px;
+}
+
+.sales-date {
+    background: #DDF3ED;
+    color: #159A91;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.sales-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 17px;
+    margin-bottom: 25px;
+}
+
+.sales-metric {
+    background: #fff;
+    border: 1px solid #E9EFEC;
+    border-radius: 13px;
+    padding: 20px;
+    box-shadow: 0 3px 12px rgba(20,45,58,.035);
+}
+
+.sales-metric-label {
+    font-size: 12px;
+    color: #829096;
+    margin-bottom: 12px;
+}
+
+.sales-metric-value {
+    font-size: 25px;
+    font-weight: 700;
+    color: #142D3A;
+}
+
+.sales-metric small {
+    display: block;
+    color: #159A91;
+    margin-top: 7px;
+    font-size: 11px;
+}
+
+.sales-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(300px, .9fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.sales-panel {
+    background: #fff;
+    border: 1px solid #E9EFEC;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(20,45,58,.035);
+}
+
+.sales-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.sales-panel-header h3 {
+    color: #142D3A;
+    font-size: 16px;
+    margin: 0;
+    font-weight: 700;
+}
+
+.sales-panel-header span {
+    color: #829096;
+    font-size: 12px;
+}
+
+.sales-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.sales-field {
+    margin-bottom: 15px;
+}
+
+.sales-field.full {
+    grid-column: 1 / -1;
+}
+
+.sales-field label {
+    display: block;
+    font-size: 12px;
+    color: #53646B;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.sales-field input,
+.sales-field select,
+.sales-field textarea {
+    width: 100%;
+    border: 1px solid #DCE5E1;
+    background: #FBFCFA;
+    padding: 11px 12px;
+    border-radius: 8px;
+    outline: none;
+    color: #34444B;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+.sales-field input:focus,
+.sales-field select:focus,
+.sales-field textarea:focus {
+    border-color: #159A91;
+    box-shadow: 0 0 0 3px rgba(21,154,145,.09);
+}
+
+.sales-field textarea {
+    resize: vertical;
+    min-height: 75px;
+}
+
+.sales-summary {
+    background: #F3F8F5;
+    border-radius: 11px;
+    padding: 17px;
+    margin: 15px 0;
+}
+
+.sales-summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 11px;
+    font-size: 13px;
+    color: #68777C;
+}
+
+.sales-summary-row.total {
+    border-top: 1px solid #DCE8E1;
+    padding-top: 13px;
+    margin-bottom: 0;
+    font-size: 17px;
+    color: #142D3A;
+    font-weight: 700;
+}
+
+.sales-submit {
+    width: 100%;
+    background: #159A91;
+    border: none;
+    color: #fff;
+    padding: 13px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.sales-submit:hover {
+    background: #117E77;
+}
+
+.sales-table-wrapper {
+    overflow-x: auto;
+}
+
+.sales-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    min-width: 650px;
+}
+
+.sales-table th {
+    text-align: left;
+    padding: 13px 10px;
+    background: #F5F8F6;
+    color: #78878C;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.sales-table td {
+    padding: 14px 10px;
+    border-bottom: 1px solid #EDF1EE;
+    color: #43545A;
+}
+
+.sales-table tr:last-child td {
+    border-bottom: none;
+}
+
+.status-badge {
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-block;
+}
+
+.status-paid {
+    background: #DDF3ED;
+    color: #128477;
+}
+
+.status-pending {
+    background: #FFF1D9;
+    color: #A87525;
+}
+
+.status-credit {
+    background: #FCE6E5;
+    color: #C04F49;
+}
+
+.sales-empty {
+    text-align: center;
+    padding: 35px 15px;
+    color: #89969A;
+    font-size: 13px;
+}
+
+.sales-reference {
+    color: #159A91;
+    font-weight: 700;
+}
+
+@media(max-width: 1000px) {
+    .sales-metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .sales-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 550px) {
+    .sales-page {
+        padding: 14px;
+    }
+
+    .sales-metrics {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .sales-metric {
+        padding: 14px;
+    }
+
+    .sales-metric-value {
+        font-size: 19px;
+    }
+
+    .sales-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sales-field.full {
+        grid-column: auto;
+    }
+}
+</style>
+
+<div class="sales-page">
+
+    <div class="sales-header">
+        <div>
+            <h1>Sales Management</h1>
+            <p>Manage customer transactions, payments and sales records.</p>
+        </div>
+
+        <div class="sales-date">
+            {{ now.strftime('%d %B %Y') if now else '' }}
+        </div>
+    </div>
+
+    <div class="sales-metrics">
+
+        <div class="sales-metric">
+            <div class="sales-metric-label">Today's Revenue</div>
+            <div class="sales-metric-value">
+                KSh {{ "{:,.2f}".format(today_revenue|default(0)|float) }}
+            </div>
+            <small>Revenue recorded today</small>
+        </div>
+
+        <div class="sales-metric">
+            <div class="sales-metric-label">Today's Transactions</div>
+            <div class="sales-metric-value">
+                {{ today_transactions|default(0) }}
+            </div>
+            <small>Sales completed today</small>
+        </div>
+
+        <div class="sales-metric">
+            <div class="sales-metric-label">Total Sales</div>
+            <div class="sales-metric-value">
+                KSh {{ "{:,.2f}".format(total_revenue|default(0)|float) }}
+            </div>
+            <small>All recorded sales</small>
+        </div>
+
+        <div class="sales-metric">
+            <div class="sales-metric-label">Outstanding Credit</div>
+            <div class="sales-metric-value">
+                KSh {{ "{:,.2f}".format(outstanding_credit|default(0)|float) }}
+            </div>
+            <small>Unpaid customer balances</small>
+        </div>
+
+    </div>
+
+    <div class="sales-layout">
+
+        <div class="sales-panel">
+
+            <div class="sales-panel-header">
+                <h3>Record New Sale</h3>
+                <span>New Transaction</span>
+            </div>
+
+            <form method="POST" action="{{ url_for('sales') }}">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="sales-form-grid">
+
+                    <div class="sales-field">
+                        <label>Customer Name *</label>
+                        <input type="text" name="customer_name"
+                               placeholder="Enter customer name" required>
+                    </div>
+
+                    <div class="sales-field">
+                        <label>Customer Phone</label>
+                        <input type="tel" name="customer_phone"
+                               placeholder="07XXXXXXXX">
+                    </div>
+
+                    <div class="sales-field full">
+                        <label>Finished Product *</label>
+                        <select name="inventory_item_id" id="productSelect" required>
+                            <option value="">Select a product</option>
+
+                            {% for item in inventory_items %}
+                            {% if item.quantity > 0 %}
+                            <option
+                                value="{{ item.id }}"
+                                data-unit="{{ item.unit }}"
+                                data-stock="{{ item.quantity }}">
+                                {{ item.product_name }} —
+                                {{ item.quantity }} {{ item.unit }} available
+                            </option>
+                            {% endif %}
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                    <div class="sales-field">
+                        <label>Available Stock</label>
+                        <input type="text" id="availableStock"
+                               placeholder="Select a product" readonly>
+                    </div>
+
+                    <div class="sales-field">
+                        <label>Quantity *</label>
+                        <input type="number" name="quantity" id="quantity"
+                               min="0.01" step="0.01" required>
+                    </div>
+
+                    <div class="sales-field">
+                        <label>Unit Price (KES) *</label>
+                        <input type="number" name="unit_price" id="unitPrice"
+                               min="0.01" step="0.01" required>
+                    </div>
+
+                    <div class="sales-field">
+                        <label>Payment Method *</label>
+                        <select name="payment_method" required>
+                            <option value="">Select payment method</option>
+                            <option value="Cash">Cash</option>
+                            <option value="M-Pesa">M-Pesa</option>
+                            <option value="Bank">Bank Transfer</option>
+                            <option value="Credit">Credit</option>
+                        </select>
+                    </div>
+
+                    <div class="sales-field full">
+                        <label>Payment Status *</label>
+                        <select name="payment_status" required>
+                            <option value="Paid">Paid</option>
+                            <option value="Partially Paid">Partially Paid</option>
+                            <option value="Pending">Pending</option>
+                        </select>
+                    </div>
+
+                    <div class="sales-field full">
+                        <label>Amount Paid (KES)</label>
+                        <input type="number" name="amount_paid"
+                               min="0" step="0.01" value="0">
+                    </div>
+
+                    <div class="sales-field full">
+                        <label>Transaction Reference / Notes</label>
+                        <textarea name="notes"
+                                  placeholder="Enter M-Pesa reference or additional notes"></textarea>
+                    </div>
+
+                </div>
+
+                <div class="sales-summary">
+
+                    <div class="sales-summary-row">
+                        <span>Quantity</span>
+                        <strong id="summaryQuantity">0</strong>
+                    </div>
+
+                    <div class="sales-summary-row">
+                        <span>Unit Price</span>
+                        <strong id="summaryPrice">KSh 0.00</strong>
+                    </div>
+
+                    <div class="sales-summary-row total">
+                        <span>Total Amount</span>
+                        <strong id="summaryTotal">KSh 0.00</strong>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="sales-submit">
+                    Record Sale
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="sales-panel">
+
+            <div class="sales-panel-header">
+                <h3>Sales Information</h3>
+                <span>Overview</span>
+            </div>
+
+            <div style="background:#F3F8F5;padding:18px;border-radius:10px;margin-bottom:15px;">
+                <div style="font-size:12px;color:#829096;margin-bottom:7px;">
+                    Available Products
+                </div>
+                <div style="font-size:25px;font-weight:700;color:#142D3A;">
+                    {{ inventory_items|length }}
+                </div>
+            </div>
+
+            <div style="padding:10px 0;border-bottom:1px solid #EDF1EE;">
+                <strong style="font-size:13px;color:#142D3A;">
+                    Inventory-linked sales
+                </strong>
+                <p style="font-size:12px;color:#829096;line-height:1.7;">
+                    Sales are recorded against finished products available
+                    in inventory.
+                </p>
+            </div>
+
+            <div style="padding:15px 0;border-bottom:1px solid #EDF1EE;">
+                <strong style="font-size:13px;color:#142D3A;">
+                    Automatic stock updates
+                </strong>
+                <p style="font-size:12px;color:#829096;line-height:1.7;">
+                    Confirmed transactions deduct the sold quantity from
+                    the corresponding inventory balance.
+                </p>
+            </div>
+
+            <div style="padding:15px 0;">
+                <strong style="font-size:13px;color:#142D3A;">
+                    Payment monitoring
+                </strong>
+                <p style="font-size:12px;color:#829096;line-height:1.7;">
+                    Monitor cash, M-Pesa, bank payments and customer credit.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="sales-panel">
+
+        <div class="sales-panel-header">
+            <h3>Recent Sales</h3>
+            <span>Transaction History</span>
+        </div>
+
+        <div class="sales-table-wrapper">
+
+            <table class="sales-table">
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Total (KES)</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for sale in sales_records %}
+                    <tr>
+                        <td class="sales-reference">
+                            {{ sale.reference }}
+                        </td>
+
+                        <td>
+                            {{ sale.sale_date.strftime('%d %b %Y') if sale.sale_date else '-' }}
+                        </td>
+
+                        <td>{{ sale.customer_name }}</td>
+
+                        <td>{{ sale.product_name }}</td>
+
+                        <td>
+                            {{ sale.quantity }} {{ sale.unit }}
+                        </td>
+
+                        <td>
+                            {{ "{:,.2f}".format(sale.total_amount|float) }}
+                        </td>
+
+                        <td>{{ sale.payment_method }}</td>
+
+                        <td>
+                            {% if sale.payment_status == 'Paid' %}
+                            <span class="status-badge status-paid">Paid</span>
+                            {% elif sale.payment_status == 'Partially Paid' %}
+                            <span class="status-badge status-pending">Partially Paid</span>
+                            {% else %}
+                            <span class="status-badge status-credit">
+                                {{ sale.payment_status }}
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="sales-empty">
+                            No sales transactions have been recorded yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const productSelect = document.getElementById("productSelect");
+    const quantityInput = document.getElementById("quantity");
+    const priceInput = document.getElementById("unitPrice");
+    const availableStock = document.getElementById("availableStock");
+
+    const summaryQuantity = document.getElementById("summaryQuantity");
+    const summaryPrice = document.getElementById("summaryPrice");
+    const summaryTotal = document.getElementById("summaryTotal");
+
+    function calculateSale() {
+
+        const quantity = parseFloat(quantityInput.value) || 0;
+        const price = parseFloat(priceInput.value) || 0;
+        const total = quantity * price;
+
+        summaryQuantity.textContent = quantity.toFixed(2);
+        summaryPrice.textContent = "KSh " + price.toLocaleString(
+            "en-KE", {minimumFractionDigits: 2}
+        );
+
+        summaryTotal.textContent = "KSh " + total.toLocaleString(
+            "en-KE", {minimumFractionDigits: 2}
+        );
+    }
+
+    productSelect.addEventListener("change", function () {
+
+        const selected = this.options[this.selectedIndex];
+
+        if (selected.value) {
+            const stock = parseFloat(selected.dataset.stock) || 0;
+            const unit = selected.dataset.unit || "";
+
+            availableStock.value = stock + " " + unit;
+            quantityInput.max = stock;
+        } else {
+            availableStock.value = "";
+            quantityInput.removeAttribute("max");
+        }
+
+        calculateSale();
+    });
+
+    quantityInput.addEventListener("input", calculateSale);
+    priceInput.addEventListener("input", calculateSale);
+
+});
+</script>
+
+{% endblock %}
