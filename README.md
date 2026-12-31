@@ -236,5 +236,15 @@ Production deployments should additionally use HTTPS, secure session configurati
 
 Email: kiprutoabel09@gmail.com
 ---
+## 📸 System Screenshots
+
+### Login Page
+![MAZIWA Login](screenshots/login.png)
+
+### Management Dashboard
+![MAZIWA Dashboard](screenshots/dashboard.png)
+
+### Inventory Management
+![MAZIWA Inventory](screenshots/inventory.png)
 
 © 2026 Code-Break Technologies. All rights reserved.
